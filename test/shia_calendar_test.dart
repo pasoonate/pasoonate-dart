@@ -5,7 +5,7 @@ void main() {
   test('year starts right after the months of the previous year', () {
     final calendar = ShiaCalendar();
 
-    for (var year = 1447; year < 1460; year++) {
+    for (var year = 1300; year < 1500; year++) {
       var start = calendar.julianDayFirstOfYear(year);
 
       for (var month = 1; month <= 12; month++) {
@@ -38,6 +38,8 @@ void main() {
       '2025/06/27': '1447/01/01',
       '2026/06/15': '1447/12/29',
       '2026/06/16': '1448/01/01',
+      '2027/06/06': '1449/01/01',
+      '2028/01/28': '1449/09/01',
     };
 
     newYears.forEach((gregorian, shia) {
@@ -48,6 +50,36 @@ void main() {
               .shia()
               .format('yyyy/MM/dd'),
           shia);
+    });
+  });
+
+  test('official dates', () {
+    const dates = {
+      '1398/01/20': '1440/08/03',
+      '1398/02/17': '1440/09/01',
+      '1398/03/15': '1440/10/01',
+      '1401/01/14': '1443/09/01',
+      '1401/02/13': '1443/10/01',
+      '1401/04/19': '1443/12/10',
+      '1406/01/19': '1448/11/01',
+      '1406/02/18': '1448/12/01',
+    };
+
+    dates.forEach((jalali, shia) {
+      expect(
+          Pasoonate.make(0, 0)
+              .jalali()
+              .parse('yyyy/MM/dd', jalali)
+              .shia()
+              .format('yyyy/MM/dd'),
+          shia);
+      expect(
+          Pasoonate.make(0, 0)
+              .shia()
+              .parse('yyyy/MM/dd', shia)
+              .jalali()
+              .format('yyyy/MM/dd'),
+          jalali);
     });
   });
 }
