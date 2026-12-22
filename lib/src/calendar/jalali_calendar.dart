@@ -14,13 +14,9 @@ class JalaliCalendar extends Calendar {
     var timestamp = 0;
     var days = 0;
 
-    days += ((year - 1) * Constants.DaysOfTropicalJalaliYear).floor();
+    days += _daysBeforeYear(year);
     days += month <= 7 ? ((month - 1) * 31) : (((month - 1) * 30) + 6);
     days += day - 1;
-
-    if (isLeap(year - 1)) {
-      days++;
-    }
 
     timestamp += days * Constants.DayInSeconds;
     timestamp += (hour * Constants.HourInSeconds) +
@@ -42,25 +38,20 @@ class JalaliCalendar extends Calendar {
     final hour =
         (mod(base, Constants.DayInSeconds) / Constants.HourInSeconds).floor();
     final days = (base / Constants.DayInSeconds).floor();
-    final fyear = (days / Constants.DaysOfTropicalJalaliYear).floor();
-    var year = (days / Constants.DaysOfJalaliYear).floor();
-    var dayOfYear = days - (fyear * Constants.DaysOfTropicalJalaliYear).floor();
+    var year = (days / Constants.DaysOfTropicalJalaliYear).floor() + 1;
 
-    if (isLeap(fyear)) {
-      dayOfYear--;
+    while (days < _daysBeforeYear(year)) {
+      year--;
     }
 
-    if (dayOfYear >= Constants.DaysOfJalaliYear && !isLeap(year)) {
-      dayOfYear = 0;
+    while (days >= _daysBeforeYear(year + 1)) {
       year++;
     }
 
-    if (year == fyear) {
-      year++;
-    }
+    final dayOfYear = days - _daysBeforeYear(year);
 
     final month =
-        (dayOfYear <= 186 ? (dayOfYear / 31) : ((dayOfYear - 6) / 30)).floor() +
+        (dayOfYear < 186 ? (dayOfYear / 31) : ((dayOfYear - 6) / 30)).floor() +
             1;
     final day = dayOfYear -
         (month <= 7 ? (month - 1) * 31 : ((month - 1) * 30) + 6) +
@@ -83,13 +74,22 @@ class JalaliCalendar extends Calendar {
 
   @override
   bool isLeap(int year) {
-    const after1343 = [1, 5, 9, 13, 17, 22, 26, 30];
-    const before1343 = [1, 5, 9, 13, 17, 21, 26, 30];
-
-    final remain = year.remainder(33);
-
-    return year < 1343
-        ? before1343.contains(remain)
-        : after1343.contains(remain);
+    return _leapRemains(year).contains(year.remainder(33));
   }
+
+  /// Number of days between the epoch and the first day of the given year.
+  int _daysBeforeYear(int year) {
+    final years = year - 1;
+    final cycle = (years / 33).floor();
+    final remain = years - (cycle * 33);
+    final leapYears = (cycle * 8) -
+        1 +
+        _leapRemains(year).where((leapRemain) => leapRemain <= remain).length;
+
+    return (years * Constants.DaysOfJalaliYear) + leapYears;
+  }
+
+  List<int> _leapRemains(int year) => year < 1343
+      ? const [1, 5, 9, 13, 17, 21, 26, 30]
+      : const [1, 5, 9, 13, 17, 22, 26, 30];
 }
