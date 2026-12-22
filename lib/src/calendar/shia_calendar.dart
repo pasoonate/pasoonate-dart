@@ -11,15 +11,15 @@ class ShiaCalendar extends Calendar {
     1437: [29, 30, 30, 29, 30, 29, 29, 30, 29, 29, 30, 30],
     1438: [29, 30, 30, 30, 29, 30, 29, 29, 30, 29, 29, 30],
     1439: [29, 30, 30, 30, 30, 29, 30, 29, 29, 30, 29, 29],
-    1440: [30, 29, 30, 30, 30, 29, 30, 29, 30, 29, 30, 29],
+    1440: [30, 29, 30, 30, 30, 29, 30, 30, 29, 29, 30, 29],
     1441: [29, 30, 29, 30, 30, 29, 30, 30, 29, 30, 29, 30],
     1442: [29, 29, 30, 29, 30, 29, 30, 30, 29, 30, 30, 29],
-    1443: [29, 30, 30, 29, 29, 30, 29, 29, 30, 29, 30, 30],
+    1443: [29, 30, 30, 29, 29, 30, 29, 30, 30, 29, 30, 29],
     1444: [30, 30, 29, 30, 29, 29, 30, 29, 30, 29, 30, 29],
     1445: [30, 30, 30, 29, 30, 29, 29, 30, 29, 30, 29, 29],
     1446: [30, 30, 30, 29, 30, 30, 29, 30, 29, 29, 29, 30],
     1447: [29, 30, 30, 29, 30, 30, 30, 29, 30, 29, 29, 29],
-    1448: [30, 29, 30, 29, 30, 30, 30, 29, 30, 30, 29, 30],
+    1448: [30, 29, 30, 29, 30, 30, 30, 29, 30, 29, 30, 29],
   };
 
   static const Map<int, double> julianDaysFirstOfYear = {
@@ -36,6 +36,8 @@ class ShiaCalendar extends Calendar {
     1445: 2460144.5,
     1446: 2460498.5,
     1447: 2460853.5,
+    1448: 2461207.5,
+    1449: 2461562.5,
   };
 
   @override
@@ -79,17 +81,18 @@ class ShiaCalendar extends Calendar {
 
     julianDay = julianDayWithoutTime(julianDay);
 
-    final year = ((((julianDay - ShiaEpoch) * 30) + 10646) / 10631).floor();
-    var month = ((julianDay -
-                    (29 +
-                        julianDayWithoutTime(
-                            dateToJulianDay(year, 1, 1, h, mi, s)))) /
-                29.5)
-            .ceil() +
-        1;
-    if (month > 12) month = 12;
-    final dayOfYear =
-        (julianDay - dateToJulianDay(year, 1, 1, 0, 0, 0)).round() + 1;
+    var year = ((((julianDay - ShiaEpoch) * 30) + 10646) / 10631).floor();
+
+    while (julianDay < julianDayFirstOfYear(year)) {
+      year--;
+    }
+
+    while (julianDay >= julianDayFirstOfYear(year + 1)) {
+      year++;
+    }
+
+    var month = 12;
+    final dayOfYear = (julianDay - julianDayFirstOfYear(year)).round() + 1;
     var days = 0;
 
     for (var i = 1; i <= 12; i++) {
@@ -112,6 +115,10 @@ class ShiaCalendar extends Calendar {
 
     final days = daysInMonthInYears[year];
     if (days == null) {
+      if (month == Constants.MonthsPerYear && isLeap(year)) {
+        return 30;
+      }
+
       return islamicDays[month - 1];
     }
 
@@ -128,14 +135,18 @@ class ShiaCalendar extends Calendar {
     final minYear = years.reduce((a, b) => a < b ? a : b);
     final maxYear = years.reduce((a, b) => a > b ? a : b);
 
-    if (year > maxYear) {
-      return julianDaysFirstOfYear[maxYear]! +
-          ((year - maxYear) * Constants.DaysOfShiaYear);
-    }
+    final nearestYear = year > maxYear ? maxYear : minYear;
 
-    return julianDaysFirstOfYear[minYear]! -
-        ((minYear - year) * Constants.DaysOfShiaYear);
+    return julianDaysFirstOfYear[nearestYear]! +
+        _arithmeticDaysBeforeYear(year) -
+        _arithmeticDaysBeforeYear(nearestYear);
   }
+
+  /// Number of days before the given year in the arithmetic calendar, which
+  /// has 11 leap years in every 30 years.
+  int _arithmeticDaysBeforeYear(int year) =>
+      ((year - 1) * Constants.DaysOfShiaYear) +
+      (((11 * year) + 3) / 30).floor();
 
   @override
   bool isLeap(int year) => ((year * 11) + 14).remainder(30) < 11;
