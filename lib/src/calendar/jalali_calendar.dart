@@ -89,7 +89,7 @@ class JalaliCalendar extends Calendar {
     return (years * Constants.DaysOfJalaliYear) + leapYears;
   }
 
-  List<int> _leapRemains(int year) => year < 1343
+  List<int> _leapRemains(int year) => year < 1200
       ? const [1, 5, 9, 13, 17, 21, 26, 30]
       : const [1, 5, 9, 13, 17, 22, 26, 30];
 }

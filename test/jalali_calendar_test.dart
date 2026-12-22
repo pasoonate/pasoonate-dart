@@ -4,6 +4,13 @@ import 'package:test/test.dart';
 void main() {
   const pattern = 'yyyy/MM/dd';
   const yearBoundaries = {
+    '1210/01/01': '1831/03/21',
+    '1309/12/30': '1931/03/21',
+    '1310/01/01': '1931/03/22',
+    '1342/01/01': '1963/03/21',
+    '1342/03/15': '1963/06/05',
+    '1342/12/30': '1964/03/20',
+    '1343/01/01': '1964/03/21',
     '1375/12/30': '1997/03/20',
     '1376/01/01': '1997/03/21',
     '1376/12/29': '1998/03/20',
@@ -41,9 +48,9 @@ void main() {
 
   test('every day follows the previous one', () {
     final calendar = JalaliCalendar();
-    var julianDay = calendar.dateToJulianDay(1200, 1, 1, 12, 0, 0);
+    var julianDay = calendar.dateToJulianDay(1100, 1, 1, 12, 0, 0);
 
-    for (var year = 1200; year < 1600; year++) {
+    for (var year = 1100; year < 1600; year++) {
       for (var month = 1; month <= 12; month++) {
         for (var day = 1;
             day <= calendar.daysInMonth(year, month);
