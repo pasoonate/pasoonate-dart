@@ -79,17 +79,18 @@ class ShiaCalendar extends Calendar {
 
     julianDay = julianDayWithoutTime(julianDay);
 
-    final year = ((((julianDay - ShiaEpoch) * 30) + 10646) / 10631).floor();
-    var month = ((julianDay -
-                    (29 +
-                        julianDayWithoutTime(
-                            dateToJulianDay(year, 1, 1, h, mi, s)))) /
-                29.5)
-            .ceil() +
-        1;
-    if (month > 12) month = 12;
-    final dayOfYear =
-        (julianDay - dateToJulianDay(year, 1, 1, 0, 0, 0)).round() + 1;
+    var year = ((((julianDay - ShiaEpoch) * 30) + 10646) / 10631).floor();
+
+    while (julianDay < julianDayFirstOfYear(year)) {
+      year--;
+    }
+
+    while (julianDay >= julianDayFirstOfYear(year + 1)) {
+      year++;
+    }
+
+    var month = 12;
+    final dayOfYear = (julianDay - julianDayFirstOfYear(year)).round() + 1;
     var days = 0;
 
     for (var i = 1; i <= 12; i++) {
@@ -129,8 +130,15 @@ class ShiaCalendar extends Calendar {
     final maxYear = years.reduce((a, b) => a > b ? a : b);
 
     if (year > maxYear) {
-      return julianDaysFirstOfYear[maxYear]! +
-          ((year - maxYear) * Constants.DaysOfShiaYear);
+      var julianDay = julianDaysFirstOfYear[maxYear]!;
+
+      for (var y = maxYear; y < year; y++) {
+        for (var m = 1; m <= 12; m++) {
+          julianDay += daysInMonth(y, m);
+        }
+      }
+
+      return julianDay;
     }
 
     return julianDaysFirstOfYear[minYear]! -
